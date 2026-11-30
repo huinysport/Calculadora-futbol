@@ -12,6 +12,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Arial,s
 .w{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 h1{font-size:26px;margin:4px 0 0;color:var(--accent)}
 .sub{color:var(--muted);font-size:14px;margin:0 0 4px}
+button.sec{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.o{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pb{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--muted)}
 label{font-size:15px;font-weight:600;display:block;margin-bottom:4px}
 select,input{width:100%;font-size:19px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg)}
 table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:10px;font-size:16px}
@@ -38,11 +41,13 @@ button{font-size:18px;font-weight:700;padding:12px;border:0;border-radius:10px;b
 <div class="sub">Análisis estadístico de fútbol</div>
 <div><label>Tu código de acceso</label><input id="cod" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters"></div>
 <button id="entrar">Entrar</button>
+<div class="o" id="obox"><div class="m" style="text-align:center">¿Aún no tienes código?</div><button id="prueba" class="sec">Probar 12 horas gratis</button></div>
 <div class="err" id="err"></div>
 </div>
 <div class="w" id="app" hidden>
 <h1>Presur</h1>
 <div class="sub">Análisis estadístico de fútbol</div>
+<div class="pb" id="pb" hidden></div>
 <div><label>Competición</label><select id="comp"></select></div>
 <div><label>Equipo local (en casa)</label><select id="loc"></select></div>
 <div><label>Equipo visitante (fuera)</label><select id="vis"></select></div>
@@ -172,18 +177,49 @@ function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 var disp = guardado("disp");
 if (!disp) { disp = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); guardar("disp", disp); }
 var codigo = guardado("cod");
+var ptok = guardado("pt");
+var phasta = Number(guardado("ph")) || 0;
+// Tu número de WhatsApp para que te escriban al terminar la prueba (ejemplo: "+57 300 123 4567"). Si lo dejas vacío, el aviso no muestra número.
+var WHATSAPP = "+57 320 340 7207";
 var primera = true;
+
+function avisoContacto(inicio) {
+  return inicio + " Escríbeme por WhatsApp" + (WHATSAPP ? " al " + WHATSAPP : "") + " y te doy tu código.";
+}
+function bannerPrueba() {
+  var pb = $("pb");
+  if (codigo || !phasta) { pb.hidden = true; return; }
+  var ms = phasta - Date.now();
+  if (ms <= 0) { cargar(false); return; }
+  var h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  pb.hidden = false;
+  pb.textContent = "Prueba gratis: te quedan " + h + " h " + m + " min. Después, escríbeme por WhatsApp" + (WHATSAPP ? " al " + WHATSAPP : "") + " para tu código.";
+}
 
 function mostrarLogin(msg) {
   $("app").hidden = true; $("login").hidden = false;
   $("cod").value = codigo; $("err").textContent = msg || "";
+  // El botón de prueba solo se ofrece a quien aún no ha usado la prueba en este navegador
+  $("obox").hidden = !!ptok;
 }
-function cargar(tomar) {
-  return fetch("/api/ligas16", {
-    headers: { "x-codigo": codigo, "x-dispositivo": disp, "x-tomar": tomar ? "1" : "0" }
-  }).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+function cargar(tomar, nueva) {
+  var hd = { "x-dispositivo": disp, "x-tomar": tomar ? "1" : "0" };
+  if (codigo) hd["x-codigo"] = codigo;
+  else if (nueva) hd["x-prueba-nueva"] = "1";
+  else if (ptok) hd["x-prueba"] = ptok;
+  return fetch("/api/ligas16", { headers: hd })
+  .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
   .then(function (x) {
-    if (x.s === 401) { mostrarLogin(x.j.error); return; }
+    if (x.s === 401) {
+      var mo = x.j.motivo;
+      if (mo === "prueba_vencida") { phasta = 0; mostrarLogin(avisoContacto("Tu prueba gratis terminó.")); return; }
+      if (mo === "prueba_invalida") { ptok = "pt-invalida"; mostrarLogin(avisoContacto("Tu prueba no es válida.")); return; }
+      if (!codigo && !ptok && !nueva) { mostrarLogin(""); return; }
+      mostrarLogin(x.j.error); return;
+    }
+    if (x.j.prueba_token) { ptok = x.j.prueba_token; guardar("pt", ptok); }
+    if (x.j.prueba_hasta) { phasta = x.j.prueba_hasta; guardar("ph", String(phasta)); } else if (codigo) { phasta = 0; }
+    bannerPrueba();
     if (x.j.error) { $("login").hidden = true; $("app").hidden = false; $("res").textContent = "Error: " + x.j.error; return; }
     DATA = x.j.competiciones;
     $("login").hidden = true; $("app").hidden = false;
@@ -194,6 +230,11 @@ function cargar(tomar) {
     }
   }).catch(function () { $("login").hidden = true; $("app").hidden = false; $("res").textContent = "No pude cargar los datos"; });
 }
+$("prueba").onclick = function () {
+  codigo = ""; guardar("cod", "");
+  primera = true;
+  cargar(false, true);
+};
 $("entrar").onclick = function () {
   codigo = $("cod").value.trim().toUpperCase();
   if (!codigo) { $("err").textContent = "Escribe tu código."; return; }
@@ -201,9 +242,10 @@ $("entrar").onclick = function () {
   primera = true;
   cargar(true);
 };
-if (codigo) cargar(false); else mostrarLogin("");
+if (codigo || ptok) cargar(false); else mostrarLogin("");
 // Cada 2 minutos revisa que el código siga valiendo en este dispositivo
-setInterval(function () { if (codigo && !$("app").hidden) cargar(false); }, 120000);
+setInterval(function () { if ((codigo || ptok) && !$("app").hidden) cargar(false); }, 120000);
+setInterval(bannerPrueba, 60000);
 
 $("comp").onchange = compCambio; $("loc").onchange = calc; $("vis").onchange = calc;
 $("co").oninput = valor; $("cu").oninput = valor;
