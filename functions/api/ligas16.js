@@ -9,6 +9,9 @@ const CODIGOS_ID = SPREADSHEET_ID;
 const MINUTOS_REGISTRO = 10; // cada cuántos minutos se actualiza "Último uso"
 const SEGUNDOS_CACHE = 60; // guarda los datos 60 s para no consultar a Google en cada visita
 
+const WHATSAPP = "+57 320 340 7207"; // contacto para renovar o cambiar de dispositivo
+const HORAS_PRUEBA = 12; // duración de la prueba gratis sin código
+
 let cacheDatos = null;
 let cacheHasta = 0;
 let tokenGuardado = null;
@@ -23,40 +26,63 @@ export async function onRequestGet(context) {
     const h = context.request.headers;
     const codigo = String(h.get("x-codigo") || "").trim().toUpperCase();
     const dispositivo = String(h.get("x-dispositivo") || "").trim().slice(0, 64);
-    if (!codigo || !dispositivo) return respuesta(401, { error: "Escribe tu código de acceso.", motivo: "falta" });
-
-    const rc = await leerRango(token, CODIGOS_ID, "Codigos!A2:J1000");
-    const filasC = rc.values || [];
-    let fila = -1;
-    for (let i = 0; i < filasC.length; i++) {
-      if (String(filasC[i][0] || "").trim().toUpperCase() === codigo) { fila = i; break; }
-    }
-    if (fila < 0) return respuesta(401, { error: "Ese código no existe.", motivo: "invalido" });
-    const activo = String(filasC[fila][2] || "").trim().toUpperCase();
-    if (activo !== "SI" && activo !== "SÍ") return respuesta(401, { error: "Ese código está desactivado.", motivo: "inactivo" });
-    // Vencimiento (columna F, "Vence"): válido hasta el final de ese día (hora de Colombia). Vacía = sin vencimiento.
-    const vence = fechaVence(filasC[fila][5]);
-    if (vence !== null && ahora_ms() >= vence) return respuesta(401, { error: "Tu código venció. Escríbeme para renovarlo.", motivo: "vencido" });
-
-    const dispActual = String(filasC[fila][3] || "").trim();
-    const ultimo = Date.parse(String(filasC[fila][4] || "")) || 0;
     const ahora = Date.now();
-    if (dispActual && dispActual !== dispositivo && h.get("x-tomar") !== "1") {
-      return respuesta(401, { error: "Este código se está usando en otro dispositivo.", motivo: "otro_dispositivo" });
-    }
-    if (dispActual !== dispositivo || ahora - ultimo > MINUTOS_REGISTRO * 60 * 1000) {
-      const urlW = "https://sheets.googleapis.com/v4/spreadsheets/" + CODIGOS_ID + "/values/" +
-        encodeURIComponent("Codigos!D" + (fila + 2) + ":E" + (fila + 2)) + "?valueInputOption=RAW";
-      const w = await fetch(urlW, {
-        method: "PUT",
-        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-        body: JSON.stringify({ values: [[dispositivo, new Date(ahora).toISOString()]] })
-      });
-      if (!w.ok) throw new Error("No pude registrar el uso del código (" + w.status + "). La cuenta de servicio debe ser Editor de la hoja de códigos.");
+    let extra = {}; // datos de la prueba gratis (si aplica)
+
+    if (codigo) {
+      if (!dispositivo) return respuesta(401, { error: "Escribe tu código de acceso.", motivo: "falta" });
+      const rc = await leerRango(token, CODIGOS_ID, "Codigos!A2:J1000");
+      const filasC = rc.values || [];
+      let fila = -1;
+      for (let i = 0; i < filasC.length; i++) {
+        if (String(filasC[i][0] || "").trim().toUpperCase() === codigo) { fila = i; break; }
+      }
+      if (fila < 0) return respuesta(401, { error: "Ese código no existe.", motivo: "invalido" });
+      const activo = String(filasC[fila][2] || "").trim().toUpperCase();
+      if (activo !== "SI" && activo !== "SÍ") return respuesta(401, { error: "Ese código está desactivado.", motivo: "inactivo" });
+      // Vencimiento (columna F, "Vence"): válido hasta el final de ese día (hora de Colombia). Vacía = sin vencimiento.
+      const vence = fechaVence(filasC[fila][5]);
+      if (vence !== null && ahora_ms() >= vence) return respuesta(401, { error: "Tu código venció. Para renovarlo, escríbeme por WhatsApp al " + WHATSAPP + ".", motivo: "vencido" });
+
+      const dispActual = String(filasC[fila][3] || "").trim();
+      const ultimo = Date.parse(String(filasC[fila][4] || "")) || 0;
+      // El código queda fijo en el primer dispositivo. Para cambiarlo, se borra la columna D de esa fila en la hoja.
+      if (dispActual && dispActual !== dispositivo) {
+        return respuesta(401, { error: "Este código ya está en uso en otro dispositivo. Si quieres activarlo en un dispositivo nuevo, comunícate por WhatsApp al " + WHATSAPP + ".", motivo: "otro_dispositivo" });
+      }
+      // Solo se registra un dispositivo nuevo cuando la persona escribe el código y toca Entrar (x-tomar = 1)
+      if (!dispActual && h.get("x-tomar") !== "1") {
+        return respuesta(401, { error: "Escribe tu código para entrar.", motivo: "sesion" });
+      }
+      if (dispActual !== dispositivo || ahora - ultimo > MINUTOS_REGISTRO * 60 * 1000) {
+        const urlW = "https://sheets.googleapis.com/v4/spreadsheets/" + CODIGOS_ID + "/values/" +
+          encodeURIComponent("Codigos!D" + (fila + 2) + ":E" + (fila + 2)) + "?valueInputOption=RAW";
+        const w = await fetch(urlW, {
+          method: "PUT",
+          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify({ values: [[dispositivo, new Date(ahora).toISOString()]] })
+        });
+        if (!w.ok) throw new Error("No pude registrar el uso del código (" + w.status + "). La cuenta de servicio debe ser Editor de la hoja de códigos.");
+      }
+    } else {
+      // ---- Prueba gratis sin código: HORAS_PRUEBA horas desde el primer uso (el inicio va firmado, no se puede alterar) ----
+      const ptok = String(h.get("x-prueba") || "").trim();
+      const nueva = h.get("x-prueba-nueva") === "1";
+      const dur = HORAS_PRUEBA * 3600 * 1000;
+      if (ptok) {
+        const inicio = await verificarPrueba(ptok, cred);
+        if (inicio === null) return respuesta(401, { error: "Prueba no válida.", motivo: "prueba_invalida" });
+        if (ahora >= inicio + dur) return respuesta(401, { error: "Tu prueba gratis terminó.", motivo: "prueba_vencida" });
+        extra = { prueba_hasta: inicio + dur };
+      } else if (nueva) {
+        extra = { prueba_hasta: ahora + dur, prueba_token: await firmarPrueba(ahora, cred) };
+      } else {
+        return respuesta(401, { error: "Escribe tu código de acceso.", motivo: "falta" });
+      }
     }
 
     // ---- Datos (con copia de 60 s) ----
-    if (cacheDatos && ahora < cacheHasta) return respuesta(200, cacheDatos);
+    if (cacheDatos && ahora < cacheHasta) return respuesta(200, Object.assign({}, cacheDatos, extra));
     const j = await leerRango(token, SPREADSHEET_ID, RANGO);
     const filas = j.values || [];
 
@@ -73,7 +99,7 @@ export async function onRequestGet(context) {
     }
     cacheDatos = { competiciones: competiciones };
     cacheHasta = ahora + SEGUNDOS_CACHE * 1000;
-    return respuesta(200, cacheDatos);
+    return respuesta(200, Object.assign({}, cacheDatos, extra));
   } catch (error) {
     return respuesta(500, { error: error.message || "Ocurrió un error desconocido." });
   }
@@ -91,6 +117,24 @@ async function leerRango(token, id, rango) {
 }
 
 function ahora_ms() { return Date.now(); }
+
+// ---- Prueba gratis: el instante de inicio se firma con HMAC para que no se pueda cambiar desde el navegador ----
+async function firmaHmac(cred, texto) {
+  const clave = await crypto.subtle.importKey("raw", new TextEncoder().encode("prueba|" + String(cred.private_key)),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const f = await crypto.subtle.sign("HMAC", clave, new TextEncoder().encode(texto));
+  return b64url(f);
+}
+async function firmarPrueba(inicioMs, cred) {
+  return inicioMs + "." + (await firmaHmac(cred, "inicio:" + inicioMs));
+}
+async function verificarPrueba(tok, cred) {
+  const m = /^(\d{10,15})\.([A-Za-z0-9_-]+)$/.exec(tok);
+  if (!m) return null;
+  const esperada = await firmaHmac(cred, "inicio:" + m[1]);
+  if (esperada !== m[2]) return null;
+  return Number(m[1]);
+}
 
 // Convierte la celda "Vence" (26/11/2026, 2026-11-26 o número de fecha de Sheets) en el instante en que vence (fin de ese día, UTC-5)
 function fechaVence(x) {
