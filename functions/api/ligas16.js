@@ -10,7 +10,7 @@ const MINUTOS_REGISTRO = 10; // cada cuántos minutos se actualiza "Último uso"
 const SEGUNDOS_CACHE = 60; // guarda los datos 60 s para no consultar a Google en cada visita
 
 const WHATSAPP = "+57 320 340 7207"; // contacto para renovar o cambiar de dispositivo
-const HORAS_PRUEBA = 1; // duración de la prueba gratis sin código
+const HORAS_PRUEBA = 12; // duración de la prueba gratis sin código
 
 let cacheDatos = null;
 let cacheHasta = 0;
