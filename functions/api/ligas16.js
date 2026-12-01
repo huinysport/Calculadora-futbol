@@ -76,6 +76,12 @@ export async function onRequestGet(context) {
         extra = { prueba_hasta: inicio + dur };
       } else if (nueva) {
         extra = { prueba_hasta: ahora + dur, prueba_token: await firmarPrueba(ahora, cred) };
+        // Anota la prueba en la pestaña "Pruebas" (si falla, la prueba igual funciona)
+        try {
+          const cf = context.request.cf || {};
+          const pais = String(cf.country || h.get("cf-ipcountry") || "?");
+          await registrarPrueba(token, pais, dispositivo, ahora);
+        } catch (e) { /* no se bloquea la prueba por un fallo al anotar */ }
       } else {
         return respuesta(401, { error: "Escribe tu código de acceso.", motivo: "falta" });
       }
@@ -117,6 +123,19 @@ async function leerRango(token, id, rango) {
 }
 
 function ahora_ms() { return Date.now(); }
+
+// Agrega una fila a la pestaña "Pruebas": fecha y hora (Colombia), país, dispositivo (corto)
+async function registrarPrueba(token, pais, dispositivo, ahoraMs) {
+  const col = new Date(ahoraMs - 5 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 19);
+  const url = "https://sheets.googleapis.com/v4/spreadsheets/" + CODIGOS_ID + "/values/" +
+    encodeURIComponent("Pruebas!A:C") + ":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS";
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ values: [[col, pais, String(dispositivo || "").slice(0, 8)]] })
+  });
+  if (!r.ok) throw new Error("append " + r.status);
+}
 
 // ---- Prueba gratis: el instante de inicio se firma con HMAC para que no se pueda cambiar desde el navegador ----
 async function firmaHmac(cred, texto) {
