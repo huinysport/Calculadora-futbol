@@ -29,6 +29,10 @@ button.sec{background:transparent;color:var(--accent);border:2px solid var(--acc
 .mk .n{font-weight:700;font-size:17px}
 .mk .v{font-size:14px;color:var(--muted);grid-column:1/-1}
 .mk input{font-size:17px;padding:8px;width:96px;text-align:center}
+.rk{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:14px;background:var(--line);color:var(--fg);font-size:15px;font-weight:800;margin-right:8px}
+.mk.t1{border:2px solid #d4a300;background:#fff6bf;color:#16211a}.mk.t1 .v{color:#4a4020}.mk.t1 .rk{background:#d4a300;color:#fff}
+.mk.t2,.mk.t3{border:2px solid #d4a300}.mk.t2 .rk,.mk.t3 .rk{background:#f2c200;color:#1d1a00}
+.mk.vs{background:rgba(28,122,75,.16);border-color:var(--si)}.mk.vj{background:rgba(212,163,0,.16)}.mk.vn{background:rgba(192,57,43,.10)}
 .chip{font-weight:700;font-size:15px;white-space:nowrap;text-align:right}
 .si{color:var(--si)}.no{color:var(--no)}.ju{color:var(--ju)}
 .gr{display:flex;justify-content:space-between;gap:8px;font-size:16px;padding:3px 0;border-bottom:1px solid var(--line)}
@@ -54,7 +58,7 @@ h2{font-size:18px;margin:8px 0 0}
 <div><label>Elige el partido</label><select id="par"></select></div>
 <div class="caja res" id="resumen">Cargando…</div>
 <h2>Mercados</h2>
-<div class="m">Escribe la cuota de la casa (opcional) en el cuadro de cada mercado. Si no la escribes, se usa la que esté en la hoja.</div>
+<div class="m">El número es el ranking de probabilidad (1 = el más probable; los tres primeros van con borde dorado). Verde = tiene valor, amarillo = justo, rojo = no. Escribe la cuota de la casa (opcional) en el cuadro de cada mercado.</div>
 <div id="lista" style="display:flex;flex-direction:column;gap:8px"></div>
 <h2>Favorito por grupo</h2>
 <div class="caja" id="grupos"></div>
@@ -129,11 +133,13 @@ function pintar() {
   var P = PARTIDOS[i]; if (!P) return;
   var B = calcular(P), marg = CFG.margen || 0.1;
   MK = [];
+  var todas = [];
+  for (var k = 0; k < 18; k++) { if (B[k] !== null) todas.push(B[k]); }
   for (var k = 0; k < 18; k++) {
     var pr = B[k], cj = (pr && pr > 0.0001) ? 1 / pr : null;
     var cuota = USER[k] !== undefined && USER[k] !== null ? USER[k] : (QIDX[k] >= 0 && ok(P.q[QIDX[k]]) ? P.q[QIDX[k]] : null);
     var adv = (pr !== null && cuota) ? cuota * pr - 1 : null;
-    MK.push({ n: NOMBRES[k], p: pr, cj: cj, min: cj ? cj * (1 + marg) : null, cuota: cuota, adv: adv });
+    MK.push({ n: NOMBRES[k], rank: pr === null ? null : 1 + todas.filter(function (x) { return x > pr + 1e-12; }).length, p: pr, cj: cj, min: cj ? cj * (1 + marg) : null, cuota: cuota, adv: adv });
   }
   // Resumen
   var con = MK.filter(function (m) { return m.p !== null; });
@@ -149,8 +155,10 @@ function pintar() {
   // Lista de mercados
   var L = $("lista"); L.innerHTML = "";
   MK.forEach(function (m, k) {
-    var d = document.createElement("div"); d.className = "mk";
-    d.innerHTML = "<div class='n'>" + m.n + "</div><input inputmode='decimal' placeholder='Su cuota' data-k='" + k + "' value='" +
+    var d = document.createElement("div");
+    d.className = "mk" + (m.rank === 1 ? " t1" : m.rank === 2 ? " t2" : m.rank === 3 ? " t3" : "") +
+      (m.adv === null ? "" : m.adv >= marg ? " vs" : m.adv >= 0 ? " vj" : " vn");
+    d.innerHTML = "<div class='n'>" + (m.rank ? "<span class='rk'>" + m.rank + "</span>" : "") + m.n + "</div><input inputmode='decimal' placeholder='Su cuota' data-k='" + k + "' value='" +
       (USER[k] ? String(USER[k]).replace(".", ",") : "") + "'>" +
       "<div class='v'>" + (m.p === null ? "Sin datos" : "Prob. <b>" + pct(m.p) + "</b> · cuota justa " + f2(m.cj) + " · mínima " + f2(m.min) +
       (m.cuota ? " · usada " + f2(m.cuota) + " · ventaja " + pct(m.adv) + " " + estado(m.adv) : "")) + "</div>";
