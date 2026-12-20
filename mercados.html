@@ -64,7 +64,7 @@ h2{font-size:18px;margin:8px 0 0}
 <div class="caja" id="grupos"></div>
 <h2>Combinada del mismo partido</h2>
 <div class="caja">
-<div><label style="font-size:16px">Selección 1</label><select id="s1"></select></div>
+<div><label style="font-size:16px">Selección 1 (puedes usar solo una)</label><select id="s1"></select></div>
 <div><label style="font-size:16px">Selección 2</label><select id="s2"></select></div>
 <div><label style="font-size:16px">Selección 3 (opcional)</label><select id="s3"></select></div>
 <div><label style="font-size:16px">Cuota que paga la casa</label><input id="cc" inputmode="decimal" placeholder="2,77"></div>
@@ -217,14 +217,14 @@ function combinada() {
   var out = $("comb");
   var gs = sel.map(function (k) { return GRUPO[k]; });
   var conf = gs.some(function (g, i) { return gs.indexOf(g) !== i; });
-  if (!sel.length) { out.textContent = ""; return; }
+  if (!sel.length) { out.innerHTML = "<div class='m'>Elige al menos una selección.</div>"; return; }
   if (conf) { out.innerHTML = "<span class='no'>⚠ Hay dos selecciones del mismo grupo (contrarias o repetidas). No se pueden combinar.</span>"; return; }
   var pr = 1;
   for (var i = 0; i < sel.length; i++) { var p = MK[sel[i]] && MK[sel[i]].p; if (p === null || p === undefined) { out.textContent = "Falta información de alguna selección."; return; } pr *= p; }
   var cj = 1 / pr, marg = CFG.margen || 0.1, casa = num($("cc").value);
   var h = "Probabilidad combinada: <b>" + pct(pr) + "</b><br>Cuota justa: <b>" + f2(cj) + "</b><br>Cuota mínima para apostar: <b>" + f2(cj * (1 + marg)) + "</b>";
   if (casa) h += "<br>La casa paga " + f2(casa) + " → " + estado(casa * pr - 1);
-  h += "<div class='m'>Las probabilidades se multiplican como si fueran independientes. En opciones relacionadas la probabilidad real es algo mayor, así que esta cuota mínima es un poco exigente. Las casas suelen pagar menos en las combinadas del mismo partido.</div>";
+  if (sel.length > 1) h += "<div class='m'>Las probabilidades se multiplican como si fueran independientes. En opciones relacionadas la probabilidad real es algo mayor, así que esta cuota mínima es un poco exigente. Las casas suelen pagar menos en las combinadas del mismo partido.</div>";
   out.innerHTML = h;
 }
 
@@ -276,7 +276,7 @@ function cargar(tomar, nueva) {
     var sp = $("par"); sp.innerHTML = "";
     PARTIDOS.forEach(function (p, k) { var o = document.createElement("option"); o.value = k; o.textContent = p.n; sp.appendChild(o); });
     if (primera) {
-      llenarSel($("s1"), false); llenarSel($("s2"), false); llenarSel($("s3"), true);
+      llenarSel($("s1"), true); llenarSel($("s2"), true); llenarSel($("s3"), true);
       $("s1").value = "0"; $("s2").value = "15"; $("s3").value = "";
       primera = false;
     } else if (act !== "" && PARTIDOS[+act]) sp.value = act;
