@@ -337,7 +337,8 @@ q.addEventListener("keydown",function(e){
 });
 sug.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")e.preventDefault()});
 sug.addEventListener("click",function(e){var li=e.target.closest("li[data-i]");if(li)elige(parseInt(li.getAttribute("data-i"),10))});
-document.addEventListener("pointerdown",function(e){if(!e.target.closest(".combo")){cierra();q.value=sel.value===""?"":DATA[sel.value][0]}});
+document.addEventListener("pointerdown",function(e){if(!e.target.closest(".combo")){cierra();if(q.value.trim()===""&&sel.value!=="")q.value=DATA[sel.value][0]}});
+q.addEventListener("click",function(){if(sug.hidden)pinta()});
 function cargar(){
  var i=sel.value;
  q.value=i===""?"":DATA[i][0];
