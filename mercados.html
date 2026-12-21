@@ -72,7 +72,7 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)
 <ul id="sug" role="listbox" hidden></ul></div>
 <select id="part" hidden aria-hidden="true" tabindex="-1"></select>
 <p class="hint" id="fuente"></p>
-<fieldset style="margin-top:14px"><legend>Quién marca primero · Forma</legend>
+<div hidden aria-hidden="true"><fieldset style="margin-top:14px"><legend>Quién marca primero · Forma</legend>
 <div class="row r3">
 <label class="f">Local %<input class="pct" id="d" inputmode="decimal"></label>
 <label class="f">Visitante %<input class="pct" id="e" inputmode="decimal"></label>
@@ -92,9 +92,9 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)
 <label class="f">Más de 2.5 %<input class="pct" id="m" inputmode="decimal"></label>
 </div>
 <div class="row" style="margin-top:8px"><label class="f">Ambos marcan %<input class="pct" id="n" inputmode="decimal"></label></div>
-<p class="hint">Los porcentajes salen solos al elegir el partido. Si quiere, puede corregir uno a mano.</p>
 </fieldset>
-<details><summary>Umbrales y margen</summary>
+</div>
+<details style="margin-top:14px"><summary>Umbrales y margen</summary>
 <div class="row r2">
 <label class="f">Margen de valor %<input class="pct" id="u_mar" inputmode="decimal" value="10"></label>
 <label class="f">Favorito general %<input class="pct" id="u_gen" inputmode="decimal" value="65"></label>
