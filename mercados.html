@@ -94,16 +94,16 @@ details summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--muted)
 <div class="row" style="margin-top:8px"><label class="f">Ambos marcan %<input class="pct" id="n" inputmode="decimal"></label></div>
 </fieldset>
 </div>
-<details style="margin-top:14px"><summary>Umbrales y margen</summary>
+<div hidden aria-hidden="true">
 <div class="row r2">
 <label class="f">Margen de valor %<input class="pct" id="u_mar" inputmode="decimal" value="10"></label>
 <label class="f">Favorito general %<input class="pct" id="u_gen" inputmode="decimal" value="65"></label>
-<label class="f">Más/menos 1.5 %<input class="pct" id="u_15" inputmode="decimal" value="80"></label>
+<label class="f">Más/menos 1.5 %<input class="pct" id="u_15" inputmode="decimal" value="85"></label>
 <label class="f">Diferencia 1º gol %<input class="pct" id="u_dif" inputmode="decimal" value="15"></label>
 <label class="f">1X2 mínimo %<input class="pct" id="u_1x2" inputmode="decimal" value="57"></label>
-<label class="f">Doble op. mínimo %<input class="pct" id="u_dcp" inputmode="decimal" value="78"></label>
+<label class="f">Doble op. mínimo %<input class="pct" id="u_dcp" inputmode="decimal" value="85"></label>
 <label class="f">Doble op. diferencia %<input class="pct" id="u_dcd" inputmode="decimal" value="17"></label>
-</div></details>
+</div></div>
 </section>
 
 <div class="stack">
@@ -254,7 +254,7 @@ function calc(){
  $("h_top").textContent=top>=0?MK[top][0]+" ("+(tv*100).toFixed(1).replace(".",",")+"%)":"—";
  $("h_val").textContent=best<0?"Escriba una cuota":(bv<mar?"Ninguno supera el margen":MK[best][0]+" (ventaja "+(bv*100).toFixed(1).replace(".",",")+"%)");
  var df=(isFinite(p[0])&&isFinite(p[1]))?p[0]-p[1]:NaN,hd=$("h_dif");
- hd.textContent=isFinite(df)?(df>0?"+":"")+(df*100).toFixed(1).replace(".",",")+"%":"—";
+ hd.textContent=isFinite(df)?(df*100).toFixed(1).replace(".",",")+"%":"—";
  hd.className=isFinite(df)?(df>0?"pos":df<0?"neg":""):"";
  // favoritos
  var fav=[];
@@ -303,7 +303,7 @@ $("ord").onclick=function(){ordRank=!ordRank;this.setAttribute("aria-pressed",or
 document.addEventListener("input",calc);
 document.addEventListener("change",calc);
 var ids=["d","e","f","g","h","i","j","k","l","m","n"];
-var SHEET_CSV="";
+var SHEET_CSV="https://docs.google.com/spreadsheets/d/1uaVAAOp3TjqqjYgmm6Jn06_-yi2lu6ZQG_U6UpKRi8o/gviz/tq?tqx=out:csv&sheet=Calculadora";
 var DATA=[["Taawoun FC vs Al-Faisaly KSA", "44,0", "47,8", "8,2", "25,1", "74,9", "0,0", "70,4", "72,3", "71,3", "45,6", "50,9"], ["SC Telstar vs Willem II Tilburg", "54,0", "38,0", "8,0", "52,0", "40,0", "8,0", "66,0", "82,0", "76,0", "54,0", "58,0"], ["De Graafschap vs Heracles Almelo", "36,0", "57,0", "7,0", "34,0", "59,0", "7,0", "72,0", "86,0", "82,0", "62,0", "62,0"], ["FC Dordrecht vs FC Den Bosch", "48,0", "44,0", "8,0", "46,0", "46,0", "8,0", "68,0", "84,0", "78,0", "58,0", "60,0"], ["FC Volendam vs FC Emmen", "62,0", "31,0", "7,0", "60,0", "33,0", "7,0", "72,0", "86,0", "82,0", "64,0", "60,0"], ["Helmond Sport vs Jong AZ Alkmaar", "56,0", "37,0", "7,0", "54,0", "39,0", "7,0", "72,0", "86,0", "82,0", "62,0", "62,0"], ["Jong PSV vs FC Eindhoven", "54,0", "38,0", "8,0", "52,0", "40,0", "8,0", "66,0", "82,0", "76,0", "54,0", "56,0"], ["MVV Maastricht vs TOP Oss", "48,0", "44,0", "8,0", "46,0", "46,0", "8,0", "60,0", "76,0", "68,0", "44,0", "48,0"], ["NAC Breda vs Roda Kerkrade", "60,0", "33,0", "7,0", "58,0", "35,0", "7,0", "70,0", "84,0", "80,0", "60,0", "56,0"], ["RKC Waalwijk vs Jong Ajax", "54,0", "39,0", "7,0", "52,0", "41,0", "7,0", "72,0", "86,0", "82,0", "64,0", "62,0"], ["Sambenedettese vs Ostia Mare", "56,0", "35,0", "9,0", "54,0", "37,0", "9,0", "58,0", "74,0", "64,0", "40,0", "44,0"], ["US Grosseto vs Forli FC", "50,0", "42,0", "8,0", "48,0", "44,0", "8,0", "64,0", "80,0", "72,0", "48,0", "56,0"], ["Monopoli vs AZ Picerno", "50,0", "42,0", "8,0", "52,0", "40,0", "8,0", "56,0", "72,0", "62,0", "38,0", "46,0"], ["Scafatese Calcio vs FC Savoia", "52,0", "41,0", "7,0", "50,0", "43,0", "7,0", "70,0", "84,0", "80,0", "58,0", "62,0"], ["Arsenal U21 vs Manchester City U21", "38,0", "57,0", "5,0", "36,0", "59,0", "5,0", "76,0", "90,0", "88,0", "72,0", "68,0"], ["Burnley U21 vs Middlesbrough U21", "52,0", "42,0", "6,0", "50,0", "44,0", "6,0", "72,0", "86,0", "82,0", "62,0", "64,0"], ["Southampton U21 vs Manchester United U21", "52,0", "43,0", "5,0", "50,0", "45,0", "5,0", "78,0", "90,0", "88,0", "72,0", "70,0"], ["Stoke City U21 vs Blackburn U21", "40,0", "54,0", "6,0", "42,0", "52,0", "6,0", "74,0", "88,0", "84,0", "66,0", "66,0"], ["West Ham Utd U21 vs Leeds United U21", "58,0", "37,0", "5,0", "56,0", "39,0", "5,0", "76,0", "90,0", "86,0", "68,0", "66,0"], ["Conil CF vs Atlético Onubense", "58,0", "33,0", "9,0", "56,0", "35,0", "9,0", "56,0", "72,0", "62,0", "38,0", "40,0"], ["Moralo CP vs CD Azuaga", "42,0", "49,0", "9,0", "44,0", "47,0", "9,0", "52,0", "68,0", "58,0", "32,0", "38,0"], ["Depor de A Coruña vs Athletic Bilbao", "44,0", "48,0", "8,0", "45,0", "47,0", "8,0", "62,0", "78,0", "70,0", "46,0", "54,0"], ["FC Aarau vs FC Winterthur", "36,0", "57,0", "7,0", "34,0", "59,0", "7,0", "70,0", "84,0", "78,0", "58,0", "54,0"], ["Bayern München vs Werder Bremen", "70,0", "24,0", "6,0", "68,0", "26,0", "6,0", "76,0", "88,0", "86,0", "68,0", "54,0"], ["Hellas Verona vs Cremonese", "52,0", "40,0", "8,0", "50,0", "42,0", "8,0", "64,0", "80,0", "72,0", "48,0", "54,0"], ["West Bromwich vs Sheffield United", "52,0", "40,0", "8,0", "50,0", "42,0", "8,0", "62,0", "78,0", "70,0", "46,0", "52,0"], ["CA Pontarlier vs Saint Etienne", "36,0", "57,0", "7,0", "38,0", "55,0", "7,0", "70,0", "84,0", "78,0", "58,0", "52,0"], ["Olympique Marseille vs Montpellier FC", "54,0", "38,0", "8,0", "52,0", "40,0", "8,0", "62,0", "78,0", "70,0", "46,0", "50,0"], ["FC Hound Dogs vs FCB Magpies", "20,0", "74,0", "6,0", "18,0", "76,0", "6,0", "72,0", "86,0", "78,0", "58,0", "28,0"], ["FUS Rabat vs Difaâ El Jadidi", "44,0", "48,0", "8,0", "42,0", "50,0", "8,0", "62,0", "78,0", "70,0", "46,0", "54,0"], ["Académica Coimbra vs AVS Futebol SAD", "56,0", "36,0", "8,0", "54,0", "38,0", "8,0", "66,0", "82,0", "74,0", "52,0", "56,0"], ["UD Ibiza vs Real Murcia", "58,0", "34,0", "8,0", "56,0", "36,0", "8,0", "60,0", "76,0", "68,0", "42,0", "44,0"], ["Tobago FC Phoenix vs San Juan Jabloteh", "36,0", "58,0", "6,0", "38,0", "56,0", "6,0", "72,0", "86,0", "82,0", "62,0", "58,0"], ["Eagles FC vs QPCC", "48,0", "46,0", "6,0", "50,0", "44,0", "6,0", "68,0", "84,0", "78,0", "58,0", "54,0"], ["La Horquetta SA vs Police FC", "40,0", "53,0", "7,0", "42,0", "51,0", "7,0", "68,0", "84,0", "78,0", "56,0", "52,0"], ["Defence Force FC vs Club Sando", "56,0", "37,0", "7,0", "54,0", "39,0", "7,0", "66,0", "82,0", "76,0", "54,0", "50,0"], ["Point Fortin vs Morvant Caledonia United", "58,0", "34,0", "8,0", "56,0", "36,0", "8,0", "62,0", "78,0", "70,0", "46,0", "44,0"], ["Galatasaray vs Alanyaspor", "74,0", "21,0", "5,0", "72,0", "23,0", "5,0", "76,0", "90,0", "86,0", "68,0", "56,0"], ["Leeds United vs Fulham", "62,0", "30,0", "8,0", "60,0", "32,0", "8,0", "58,0", "74,0", "64,0", "38,0", "42,0"], ["Liverpool vs Tottenham", "60,0", "32,0", "8,0", "58,0", "34,0", "8,0", "58,0", "74,0", "64,0", "38,0", "42,0"], ["AC Milan vs Como", "62,0", "33,0", "5,0", "60,0", "35,0", "5,0", "74,0", "88,0", "84,0", "66,0", "62,0"], ["RB Leipzig vs Borussia Dortmund", "58,0", "37,0", "5,0", "56,0", "39,0", "5,0", "74,0", "90,0", "86,0", "68,0", "66,0"], ["Osasuna vs Villarreal", "38,0", "54,0", "8,0", "40,0", "52,0", "8,0", "60,0", "76,0", "66,0", "42,0", "50,0"], ["Roma vs Juventus", "70,0", "25,0", "5,0", "68,0", "27,0", "5,0", "74,0", "88,0", "84,0", "64,0", "52,0"], ["Mynavi Sendai vs Omiya Ardija", "42,0", "50,0", "8,0", "44,0", "48,0", "8,0", "60,0", "76,0", "68,0", "44,0", "50,0"], ["Minebea Mitsumi FC vs Briobecca Urayasu", "40,0", "53,0", "7,0", "42,0", "51,0", "7,0", "66,0", "82,0", "76,0", "54,0", "58,0"], ["Okinawa SV vs Criacao Shinjuku", "60,0", "32,0", "8,0", "58,0", "34,0", "8,0", "58,0", "74,0", "64,0", "38,0", "40,0"], ["TIAMO Hirakata vs Reinmeer Aomori", "48,0", "45,0", "7,0", "46,0", "47,0", "7,0", "68,0", "84,0", "78,0", "58,0", "62,0"], ["Dinamo Zagreb vs Hajduk Split", "66,0", "29,0", "5,0", "64,0", "31,0", "5,0", "74,0", "88,0", "84,0", "64,0", "58,0"], ["AS Maya vs Vitesse FC", "32,0", "59,0", "9,0", "34,0", "57,0", "9,0", "50,0", "66,0", "52,0", "26,0", "30,0"], ["Sunderland vs Crystal Palace", "53,0", "40,0", "7,0", "51,0", "42,0", "7,0", "66,0", "82,0", "73,0", "48,0", "54,0"], ["Genoa vs Udinese", "52,0", "42,0", "6,0", "50,0", "44,0", "6,0", "70,0", "85,0", "78,0", "55,0", "60,0"], ["Torino vs Cagliari", "53,0", "40,0", "7,0", "51,0", "42,0", "7,0", "67,0", "83,0", "75,0", "50,0", "56,0"], ["Alavés vs Elche", "52,0", "42,0", "6,0", "54,0", "40,0", "6,0", "70,0", "85,0", "78,0", "55,0", "60,0"], ["Atalanta vs Napoli", "52,0", "43,0", "5,0", "54,0", "41,0", "5,0", "73,0", "88,0", "81,0", "59,0", "64,0"], ["Macarthur FC vs Central Coast Mariners FC", "65,0", "28,0", "7,0", "63,0", "30,0", "7,0", "65,0", "81,0", "72,0", "46,0", "44,0"]];
 var sel=$("part");
 function lista(){
@@ -335,7 +335,8 @@ q.addEventListener("keydown",function(e){
  else if(e.key==="Enter"){e.preventDefault();if(vis.length)elige(vis[act>=0?act:0])}
  else if(e.key==="Escape"){cierra();q.value=sel.value===""?"":DATA[sel.value][0]}
 });
-sug.addEventListener("pointerdown",function(e){var li=e.target.closest("li[data-i]");if(li){e.preventDefault();elige(parseInt(li.getAttribute("data-i"),10))}});
+sug.addEventListener("pointerdown",function(e){if(e.pointerType==="mouse")e.preventDefault()});
+sug.addEventListener("click",function(e){var li=e.target.closest("li[data-i]");if(li)elige(parseInt(li.getAttribute("data-i"),10))});
 document.addEventListener("pointerdown",function(e){if(!e.target.closest(".combo")){cierra();q.value=sel.value===""?"":DATA[sel.value][0]}});
 function cargar(){
  var i=sel.value;
@@ -349,9 +350,9 @@ function csv(t){var rows=[],r=[],c="",q=false;for(var i=0;i<t.length;i++){var ch
 function desdeHoja(rows){
  var pc=/^-?\d+([.,]\d+)?%?$/,seen={},ord=[];
  rows.forEach(function(r){
-  var v=r.slice(3,14).map(function(z){return(z||"").trim()});
+  var v=r.slice(2,13).map(function(z){return(z||"").trim()});
   if(v.length<11||v.filter(function(z){return pc.test(z)}).length!==11)return;
-  var nm=((r[1]||"").trim()+" vs "+(r[2]||"").trim()).replace(/ Tabla de forma/g,"");
+  var nm=((r[0]||"").trim()+" vs "+(r[1]||"").trim()).replace(/ Tabla de forma/g,"");
   var row=[nm].concat(v.map(function(z){return z.replace("%","")}));
   if(seen[nm]){ord.splice(ord.indexOf(nm),1)}
   seen[nm]=row;ord.push(nm);
@@ -359,11 +360,15 @@ function desdeHoja(rows){
  return ord.map(function(n){return seen[n]});
 }
 sel.addEventListener("change",cargar);
-$("fuente").textContent="Lista guardada en la página ("+DATA.length+" partidos).";
+$("fuente").textContent="";
+function umbrales(rows){
+ var map=[["u_mar",1],["u_gen",2],["u_15",3],["u_dif",4],["u_dcp",5],["u_dcd",6],["u_1x2",7]];
+ map.forEach(function(m){var r=rows[m[1]];if(!r)return;var v=(r[15]||"").trim().replace("%","");if(v!==""&&isFinite(parseFloat(v.replace(",","."))))$(m[0]).value=v});
+}
 if(SHEET_CSV){
- fetch(SHEET_CSV).then(function(r){return r.text()}).then(function(t){
-  var d=desdeHoja(csv(t));
-  if(d.length){DATA=d;lista();sel.value="0";cargar();$("fuente").textContent="Lista en vivo desde su hoja ("+DATA.length+" partidos)."}
+ fetch(SHEET_CSV+"&_="+Date.now()).then(function(r){return r.text()}).then(function(t){
+  var rows=csv(t),d=desdeHoja(rows);
+  if(d.length){var cur=sel.value===""?"":DATA[sel.value][0];DATA=d;lista();var ix=-1;DATA.forEach(function(r,i){if(r[0]===cur)ix=i});sel.value=String(ix>=0?ix:0);umbrales(rows);cargar();$("fuente").textContent="Datos al día desde su hoja ("+DATA.length+" partidos)."}
  }).catch(function(){});
 }
 lista();sel.value="0";cargar();
