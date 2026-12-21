@@ -144,6 +144,7 @@ input.no{background:var(--no-bg);border-color:var(--no);color:var(--no);font-wei
 
 <section class="card" aria-label="Mercados">
 <h2>Mercados</h2>
+<div class="btns" style="margin-bottom:10px"><button type="button" id="ord" aria-pressed="true">Orden: por ranking (1 al 18)</button></div>
 <div class="tw"><table>
 <thead><tr><th>Mercado</th><th class="n">Rank</th><th class="n">Probabilidad</th><th class="n">Cuota justa</th><th class="n">Mínima</th><th class="n">Cuota casa</th><th>¿Valor?</th></tr></thead>
 <tbody id="tb"></tbody></table></div>
@@ -198,6 +199,7 @@ MK.forEach(function(m,i){
  h+='<tr id="r'+i+'"><td>'+m[0]+'</td><td class="n"><span class="rk" id="rk'+i+'"></span></td><td class="n"><span id="p'+i+'"></span><div class="bar"><i id="b'+i+'" style="width:0"></i></div></td><td class="n" id="j'+i+'"></td><td class="n" id="m'+i+'"></td><td class="n"><input class="odd" id="o'+i+'" inputmode="decimal" placeholder="cuota" aria-label="Cuota de la casa para '+m[0]+'"></td><td id="v'+i+'"></td></tr>';
 });
 tb.innerHTML=h;
+var ORIG=Array.prototype.slice.call(tb.children),ordRank=true,lastKey="";
 var tg=$("tg");h="";
 G.forEach(function(g,i){h+='<tr><td>'+g+'</td><td id="gf'+i+'"></td><td class="n" id="gp'+i+'"></td><td class="n" id="gm'+i+'"></td><td id="gv'+i+'"></td></tr>'});
 tg.innerHTML=h;
@@ -232,7 +234,13 @@ function calc(){
  }
  prob=p;
  var best=-1,bv=-9,top=-1,tv=-1;
- for(var z=0;z<18;z++){var rz=$("rk"+z);if(isFinite(p[z])){var pos=1;for(var y=0;y<18;y++)if(isFinite(p[y])&&p[y]>p[z])pos++;rz.textContent=pos;rz.className="rk"+(pos<=3?" r"+pos:"")}else{rz.textContent="";rz.className="rk"}}
+ var rks=[];
+ for(var z=0;z<18;z++){var rz=$("rk"+z);if(isFinite(p[z])){var pos=1;for(var y=0;y<18;y++)if(isFinite(p[y])&&p[y]>p[z])pos++;rz.textContent=pos;rz.className="rk"+(pos<=3?" r"+pos:"");rks[z]=pos}else{rz.textContent="";rz.className="rk";rks[z]=99}}
+ var key=(ordRank?"r":"o")+rks.join(",");
+ if(key!==lastKey){lastKey=key;
+  if(ordRank){var ix=[];for(var a2=0;a2<18;a2++)ix.push(a2);ix.sort(function(u,w){return rks[u]-rks[w]||u-w});ORIG.forEach(function(tr){if(tr.className==="sep")tr.style.display="none"});ix.forEach(function(a3){tb.appendChild($("r"+a3))})}
+  else{ORIG.forEach(function(tr){if(tr.className==="sep")tr.style.display="";tb.appendChild(tr)})}
+ }
  for(var x=0;x<18;x++){
   var px=p[x],jx=isFinite(px)&&px>=.01?1/px:NaN,mx=isFinite(jx)?jx*(1+mar):NaN,ox=O("o"+x);
   $("p"+x).textContent=fp(px);$("b"+x).style.width=isFinite(px)?(px*100)+"%":"0";
@@ -291,6 +299,7 @@ function calc(){
  $("c_o").className="pct"+(isFinite(cv)?(cv>=mar?" ok":cv>=0?" mid":" no"):"");
  $("c_w").textContent=conf?"Hay dos selecciones del mismo grupo (contrarias o repetidas). No se pueden combinar.":"";
 }
+$("ord").onclick=function(){ordRank=!ordRank;this.setAttribute("aria-pressed",ordRank);this.textContent=ordRank?"Orden: por ranking (1 al 18)":"Orden: por grupos";lastKey="";calc()};
 document.addEventListener("input",calc);
 document.addEventListener("change",calc);
 var ids=["d","e","f","g","h","i","j","k","l","m","n"];
